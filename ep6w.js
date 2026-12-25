@@ -1,0 +1,58 @@
+// Речі епізоду 6 у 3D-світі: фото з чату, монтажний стіл, дошка світла, п'ять скриньок, принтер, стенди.
+const KADR=new Image();
+// екран телефона на стійці у вестибюлі: чат, з якого все почалося
+function E6PH(c,W,H,txt,rr){c.fillStyle='#efeaf8';c.fillRect(0,0,W,H);c.fillStyle='#a8455e';c.fillRect(0,0,W,130);txt(c,'Цифрові-1',30,62,48,700,'#fff');txt(c,'21:40',30,110,36,500,'#ffffffd0');
+ c.fillStyle='#fff';rr(c,24,160,W-60,360,26);c.fill();if(KADR.complete&&KADR.naturalWidth){c.save();rr(c,36,172,W-84,272,18);c.clip();c.drawImage(KADR,36,172,W-84,272);c.restore()}txt(c,'Переслано 37 разів',48,495,34,600,'#a8455e');
+ c.fillStyle='#fff';rr(c,24,545,W-110,90,26);c.fill();txt(c,'Це Северин?!',48,605,42,600,'#22262b');c.fillStyle='#cfe6ff';rr(c,70,660,W-94,150,26);c.fill();txt(c,'Це не я. Це',94,720,42,600,'#22262b');txt(c,'згенерував ШІ',94,775,42,600,'#22262b')}
+function ep6World({T,G,Z,std,mesh,plane,cvs,FONT,lin,P,basicM,rr,SOL,TL,ph}){
+const items=[],spots=[],EP=6,fo=Z.foto.g,SH=CAMPUS.SH;
+const now6=()=>G.S.ep==EP,ready=i=>G.S.ep>EP||now6()&&G.S.t[i].done,at=(i,s)=>ready(i)||now6()&&G.qi()==i&&G.S.t[i].s>=s;
+const box=(g,w,h,d,m,x,y,z)=>mesh(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+const txt=(c,t,x,y,f,w,col)=>{c.fillStyle=col;c.font=`${w} ${f}px ${FONT}`;c.fillText(t,x,y)};
+const paper=(w,h,bg,f)=>cvs(w,h,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.textBaseline='alphabetic';c.textAlign='left';f(c,W,H)});
+const stand=(zn,x,z,ry,w,h,map,l=1)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;Z[zn].g.add(g);const d=std(zn,{color:0x24282d,roughness:.5,metalness:.3});for(const s of[-1,1]){box(g,.05,h+.62,.05,d,s*(w/2-.08),(h+.62)/2,-.045).castShadow=true;box(g,.06,.04,.5,d,s*(w/2-.08),.02,-.03)}box(g,w+.07,h+.07,.035,d,0,.66+h/2,0).castShadow=true;mesh(g,new T.PlaneGeometry(w,h),std(zn,{map,roughness:.5}),0,.66+h/2,.02);const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry)),bx=w*c+.4*s,bz=w*s+.4*c;const b=[x-bx/2,x+bx/2,z-bz/2,z+bz/2,0,h+.7];SOL[l].push(b);STANDS.push({g,b,s:b.slice(),ep:6});return g};
+const bezier=(c,p,x,y,k)=>{const q=p.map(([a,b])=>[x+a*k,y+b*k]);c.beginPath();c.moveTo(...q[0]);c.bezierCurveTo(...q[1],...q[2],...q[3]);c.stroke();return q};
+
+/* --- фотостудія: два монітори монтажного столу --- */
+const mT=[cvs(960,560,()=>{}),cvs(960,560,()=>{})];mT.forEach((t,i)=>plane('foto',.58,.34,[-14.0,-13.0][i],1.2,-19.6,0,basicM({map:t,color:0xe6e6e6})));
+const pix=(c,x,y,w,h,n)=>{const m=Math.round(n*h/w),q=document.createElement('canvas');q.width=n;q.height=m;q.getContext('2d').drawImage(KADR,0,0,n,m);c.imageSmoothingEnabled=false;c.drawImage(q,x,y,w,h);c.imageSmoothingEnabled=true};
+const mD=()=>{const ok=KADR.complete&&KADR.naturalWidth;
+ mT[0].redraw((c,W,H)=>{c.fillStyle='#20242b';c.fillRect(0,0,W,H);txt(c,'Растр',40,70,56,700,'#ffc94d');txt(c,'Вектор',510,70,56,700,'#8fe3c6');if(ok)pix(c,40,100,420,315,40);c.fillStyle='#f4f5f8';c.fillRect(500,100,420,315);c.strokeStyle='#a8455e';c.lineWidth=44;c.lineCap='round';bezier(c,[[0,2],[.7,-1.2],[1.6,3.2],[2.6,.6]],580,170,95);txt(c,'сітка чисел',40,490,46,500,'#c5ccd4');txt(c,'формула кривої',500,490,46,500,'#c5ccd4')});
+ mT[1].redraw((c,W,H)=>{c.fillStyle='#f1f3f7';c.fillRect(0,0,W,H);c.fillStyle='#a8455e';c.fillRect(0,0,W,96);const s=ready(7)||at(7,1);txt(c,s?'Перевірка фото':'Позначки у файлі',36,68,58,700,'#fff');if(ok)c.drawImage(KADR,36,130,400,300);(s?['Джерело','Пошук','Метадані','Деталі','Контекст']:['Паспорт файлу: немає','Водяний знак: ?','Напис: немає']).forEach((t,i)=>{c.fillStyle=s?['#c9603f','#b98322','#6d9a3f','#2b7a74','#245fa8'][i]:'#dfe3ea';const h=s?66:96;rr(c,466,130+i*(h+12),460,h,14);c.fill();txt(c,(s?i+1+'. ':'')+t,486,130+i*(h+12)+h/2+15,40,600,s?'#fff':'#22262b')})})};
+
+/* --- дошка, на яку світять три прожектори --- */
+const lT=cvs(1300,950,()=>{});plane('foto',2.5,1.83,-18.6,1.65,-12.2,P,basicM({map:lT,color:0xf2f2f2}));
+const lD=()=>lT.redraw((c,W,H)=>{const on=now6()&&G.qi()==3&&G.S.t[3].s==0?(G.S.w.ok?[1,1,1]:G.S.w.l||[0,0,0]):[1,1,1];c.fillStyle='#15171b';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';[['#ff0000',650,350],['#00ff00',500,600],['#0000ff',800,600]].forEach(([k,x,y],i)=>{if(!on[i])return;c.fillStyle=k;c.beginPath();c.arc(x,y,270,0,7);c.fill()});c.globalCompositeOperation='source-over'});
+
+/* --- п'ять скриньок і дві дошки на стіні --- */
+const F5=[['JPEG','#c9603f'],['PNG','#b98322'],['SVG','#2b7a74'],['GIF','#7a5bc0'],['WebP','#245fa8']];
+F5.forEach(([n,col],i)=>plane('foto',.46,.17,-13.72+i*.66,.93,-12.795,P,std('foto',{roughness:.6,map:paper(460,170,'#fbf6e8',(c,W,H)=>{c.fillStyle=col;c.fillRect(0,0,W,H);c.textAlign='center';txt(c,n,W/2,128,130,800,'#fff')})})));
+plane('foto',1.6,1.15,-9.165,1.72,-13.7,-P/2,std('foto',{roughness:.55,map:paper(1600,1150,'#f6f1e6',(c,W)=>{c.fillStyle='#22262b';c.fillRect(0,0,W,190);txt(c,'Три позначки',60,135,110,800,'#ffc94d');[['Паспорт файлу','Content Credentials','#c9603f'],['Водяний знак','сигнал у пікселях','#2b7a74'],['Видимий напис','«Створено ШІ»','#245fa8']].forEach(([a,b,col],i)=>{const y=240+i*295;c.fillStyle=col;rr(c,60,y,1480,260,30);c.fill();txt(c,a,110,y+115,96,800,'#fff');txt(c,b,110,y+210,68,500,'#ffffffe0')})})}));
+const cT=cvs(1600,1150,()=>{});plane('foto',1.6,1.15,-9.165,1.72,-18.3,-P/2,std('foto',{roughness:.55,map:cT}));
+const cD=()=>cT.redraw((c,W,H)=>{c.fillStyle='#f6f1e6';c.fillRect(0,0,W,H);c.fillStyle='#a8455e';c.fillRect(0,0,W,190);txt(c,'Перевірка фото',60,135,110,800,'#fff');['Джерело','Зворотний пошук','Метадані','Деталі','Контекст'].forEach((t,i)=>{const on=ready(7)||at(7,1)||at(7,0)&&(G.S.w.k||0)>i;c.fillStyle=on?['#c9603f','#b98322','#6d9a3f','#2b7a74','#245fa8'][i]:'#ddd6c4';rr(c,60,230+i*178,1480,155,28);c.fill();txt(c,on?`${i+1}. ${t}`:`${i+1}.`,110,230+i*178+108,88,800,on?'#fff':'#a89f8b')})});
+
+/* --- стенди в інших місцях --- */
+const curT=cvs(1500,1060,()=>{});stand('fl2',-7.4,-13.1,P/2,1.7,1.2,curT,2);
+const curD=()=>curT.redraw((c,W,H)=>{c.fillStyle='#f6f1e6';c.fillRect(0,0,W,H);c.fillStyle='#2b7a74';c.fillRect(0,0,W,180);txt(c,'Крива з чотирьох точок',50,125,96,800,'#fff');const p=[[0,3],[1,0],[3,3],[4,0]];c.strokeStyle='#a8455e';c.lineWidth=34;c.lineCap='round';const q=bezier(c,p,290,330,225);c.lineWidth=6;c.strokeStyle='#5d6873';c.beginPath();c.moveTo(...q[0]);c.lineTo(...q[1]);c.moveTo(...q[2]);c.lineTo(...q[3]);c.stroke();q.forEach(([x,y],i)=>{c.fillStyle=i%3?'#ffc94d':'#22262b';c.beginPath();c.arc(x,y,34,0,7);c.fill()})});curD();
+const logo=(c,x,y,k)=>{c.strokeStyle='#a8455e';c.lineCap='round';c.lineWidth=.42*k;bezier(c,[[0,2.4],[.8,-1.2],[1.9,3.4],[2.8,0]],x,y,k);c.fillStyle='#ffc94d';c.beginPath();c.arc(x+2.8*k,y,.34*k,0,7);c.fill()};
+stand('yard',4.35,23.6,-P/2,2.1,1.4,paper(1500,1000,'#ffffff',(c,W,H)=>{logo(c,220,190,240);txt(c,'Відділення цифрових технологій',70,930,86,800,'#22262b');logo(c,1230,740,38)}));
+stand('b2',-5.2,55.15+SH,0,1.7,1.2,paper(1500,1060,'#22262b',(c,W)=>{txt(c,'Справжнє чи ШІ?',60,140,120,800,'#ffc94d');[['Монетка',50,'#8b97a5'],['Люди, Microsoft 2025',62,'#2b7a74'],['Люди, Frank 2024: менше ніж',50,'#c9603f']].forEach(([n,v,col],i)=>{const y=240+i*255;txt(c,n,60,y+60,70,600,'#fff');c.fillStyle='#3a414b';rr(c,60,y+90,1100,100,20);c.fill();c.fillStyle=col;rr(c,60,y+90,v*11,100,20);c.fill();txt(c,v+' %',1200,y+168,90,800,'#fff')})}));
+stand('fl2',5.9,-21.7,0,1.7,1.2,paper(1500,1060,'#1e4fa3',(c,W)=>{txt(c,'Європейський Союз',60,130,96,800,'#ffc94d');txt(c,'Регламент (ЄС) 2024/1689, ст. 50',60,215,62,500,'#dfe8fb');txt(c,'з 2 серпня 2026',60,370,120,800,'#fff');txt(c,'згенерований вміст позначають',60,460,72,600,'#fff');c.fillStyle='#fff';rr(c,60,530,1380,450,34);c.fill();txt(c,'Штраф до 15 млн €',110,690,130,800,'#1e4fa3');txt(c,'або 3 % світового обороту',110,820,84,700,'#22262b');txt(c,'Україна як кандидат узгоджує закони',110,920,62,500,'#5d6873')}),2);
+
+/* --- принтер у фотостудії --- */
+{const g=new T.Group();g.position.set(-15.5,0,-12.54);g.rotation.y=P;Z.foto.g.add(g);const w=std('foto',{color:0xe4e6e8,roughness:.45}),d=std('foto',{color:0x2a2e34,roughness:.5});box(g,.66,.62,.56,w,0,.4,0).castShadow=true;for(const y of[.25,.5])box(g,.6,.012,.01,d,0,y,.283);box(g,.66,.05,.56,d,0,.06,0);box(g,.66,.05,.56,w,0,.82,0);for(const s of[-1,1])box(g,.05,.16,.56,w,s*.305,.79,0);box(g,.7,.13,.58,d,0,.99,0);box(g,.66,.05,.5,w,0,1.08,0);const p=box(g,.24,.015,.14,basicM({color:lin(0x35a0ff)}),.2,1.05,.33);p.rotation.x=.4;const sh=mesh(g,new T.PlaneGeometry(.3,.21).rotateX(-P/2),std('foto',{roughness:.7,map:paper(600,420,'#ffffff',(c,W,H)=>{c.fillStyle='#666b70';c.fillRect(30,30,W-60,250);c.fillStyle='#6d7276';c.font=`800 120px ${FONT}`;c.fillText('СТОП',130,200);c.fillStyle='#b9bec3';for(let i=0;i<2;i++)c.fillRect(30,310+i*45,W-160*i-60,22)})}),0,.852,.04);SOL[2].push([-15.85,-15.15,-12.86,-12.2,0,1.1])}
+
+/* --- речі, крізь які пробігає герой --- */
+const SP={pc1:['foto',-17.2,-16.8,'Фото плати','JPEG','#c9603f'],pc2:['foto',-16.3,-14.4,'Скан наказу','PNG','#b98322'],pc3:['foto',-14,-14.1,'Логотип','SVG','#2b7a74'],mk1:['corr',-1.4,-22,'Паспорт','C2PA','#c9603f'],mk2:['hall',1.2,3.4,'Знак','SynthID','#2b7a74'],mk3:['yard',...CAMPUS.pon(72,0),'Напис','«Створено ШІ»','#245fa8']};
+for(const id in SP){const[zn,x,z,a,b,col]=SP[id],g=new T.Group(),q=new T.Group(),m=new T.MeshBasicMaterial({toneMapped:false,transparent:true,alphaTest:.4,map:cvs(560,480,(c,w,h)=>{c.fillStyle='#fdf8ea';rr(c,4,4,w-8,h-8,30);c.fill();c.fillStyle=col;rr(c,4,4,w-8,240,30);c.fill();c.fillRect(4,120,w-8,130);c.textAlign='center';const fit=(t,y,f,wt,k)=>{do c.font=`${wt} ${f}px ${FONT}`;while(c.measureText(t).width>w-60&&--f>40);txt(c,t,w/2,y,f,wt,k)};fit(a,165,100,800,'#fff');fit(b,385,76,700,'#22262b')})});
+ for(const k of[0,P]){const o=mesh(q,new T.PlaneGeometry(.66,.566),m,0,0,k?-.004:.004);o.rotation.y=k}g.add(q,new T.Group());g.position.set(x,1.15,z);g.visible=false;Z[zn].g.add(g);const h=new T.Mesh(new T.RingGeometry(.3,.38,48).rotateX(-P/2),new T.MeshBasicMaterial({color:lin(0xffc94d),transparent:true,opacity:.75,toneMapped:false,depthWrite:false}));h.position.y=-1.12;g.add(h);spots.push({id,g,x,z,zn});items.push({id,n:'',x,z,y:1.2,r:0,zn,auto:1})}
+
+/* --- де можна діяти --- */
+const I=(id,n,zn,x,z,y,r,bx,bz)=>items.push({id,n,x,z,y,r,zn,bx,bz});
+I('mas','Поговорити','shop',9.8,-10.2,1.35,1.9,8.9,-10.5);I('prn','Оглянути принтер','foto',-15.5,-12.7,1.2,1.8,-15.5,-13.7);I('ban','Оглянути банер','yard',4.3,23.6,1.3,2,3.0,23.6);I('coin','Прочитати стенд','b2',-5.2,55.2+SH,1.3,1.9,-5.2,56.5+SH);
+I('bez','Оглянути криву','fl2',-7.3,-13.1,1.3,1.9,-6.0,-13.4);I('eu','Прочитати стенд','fl2',5.9,-21.6,1.3,1.9,5.9,-20.4);
+I('edit','Сісти за монтажний стіл','foto',-14,-19.2,1.3,1.7,-14.6,-18.3);I('edit2','Подивитися на монітор','foto',-13,-19.2,1.3,1.7,-12.6,-18.3);I('trip','Оглянути камеру','foto',-15.1,-16,1.5,1.7,-14.1,-15.9);I('mach','Оглянути сервер','foto',-19.2,-16.2,1.1,1.8,-18.1,-16.0);I('rgb','Увімкнути прожектори','foto',-18.6,-13.0,1.3,2,-18.6,-14.0);I('boxes','Розкласти картинки','foto',-12.4,-12.8,1.1,2,-13,-13.6);I('marks','Прочитати дошку','foto',-9.4,-13.7,1.5,1.8,-10.4,-13.7);
+
+const card=(g,m)=>{const o=mesh(g,new T.BoxGeometry(.17,.125,.004),m,0,.08,0);o.rotation.x=-.25;return o},HOLD={foto6(g){const t=TL.load('p/kadr.webp');t.encoding=T.sRGBEncoding;const w=std('hall',{color:0xffffff,roughness:.6}),f=std('hall',{map:t,roughness:.45});card(g,[w,w,w,w,f,f])},pics6(g,a){for(const[i,c]of[0xc9603f,0xb98322,0x2b7a74].slice(0,a?a.length:3).entries()){const o=card(g,std('hall',{color:c,roughness:.6}));o.position.x=(i-1)*.03;o.position.z=i*.006;o.rotation.z=(1-i)*.16}}};
+KADR.onload=()=>{mD();ph()};KADR.src='p/kadr.webp';
+return{items,spots,HOLD,sync(){mD();lD();cD()}}}
