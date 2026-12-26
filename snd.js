@@ -70,7 +70,9 @@ let lastK=-1;const ON={};const step=(f,run,side)=>{const t=now(),b=buf.kroky;if(
 function ok(t=now()){bell(880,.17,.3,t);bell(1318.5,.19,.75,t+.09)}
 // ліфт приїхав: м'який подвійний дзвіночок
 function lift(t=now()){bell(1318.5,.2,.9,t);bell(1046.5,.2,1.3,t+.24)}
-return{coffee,toss,quest,final,ride,yard,cat,lift,step,ok}}
+// двері: клацання ручки, шурхіт полотна; під час зачинення м'який удар об коробку
+const door=o=>{const t=now();tap(2700,.22,.025,t,3);tap(1500,.2,.045,t+.07,2);tap(380,.1,.6,t+.12,.7);if(!o){thud(92,.34,.17,t+.62);tap(1900,.2,.035,t+.64,2)}};
+return{door,coffee,toss,quest,final,ride,yard,cat,lift,step,ok}}
 
 // один контекст на гру: вмикається після першого натискання, як вимагають браузери
 const SND=(()=>{let x=null,s=null,m=null,on=true;const buf={};try{on=localStorage.getItem('digital-corpus-snd')!='0'}catch{}
@@ -78,4 +80,4 @@ const AC=window.AudioContext||window.webkitAudioContext,wake=()=>{if(!on||!AC||d
 for(const e of['pointerdown','keydown','touchend'])addEventListener(e,wake,{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(!x)return;document.hidden?x.suspend().catch(()=>{}):wake()});
 const go=(n,...a)=>{if(on&&s&&x.state=='running')try{s[n](...a)}catch(e){console.warn(e)}};let riding=false;
-return{coffee:()=>go('coffee'),toss:()=>go('toss'),lift:()=>go('lift'),ok:()=>go('ok'),step:(...a)=>go('step',...a),quest:()=>go('quest'),final:()=>go('final'),cat:k=>go('cat',k),yard(k,g){go('yard',k,g)},ride(o,dt){if(o||riding)go('ride',o,dt);riding=!!o},get on(){return on},toggle(){on=!on;try{localStorage.setItem('digital-corpus-snd',on?'1':'0')}catch{}if(on)wake();else if(x)x.suspend().catch(()=>{})},get state(){return x?.state||'none'},get rec(){return Object.keys(buf)}}})();
+return{door:o=>go('door',o),coffee:()=>go('coffee'),toss:()=>go('toss'),lift:()=>go('lift'),ok:()=>go('ok'),step:(...a)=>go('step',...a),quest:()=>go('quest'),final:()=>go('final'),cat:k=>go('cat',k),yard(k,g){go('yard',k,g)},ride(o,dt){if(o||riding)go('ride',o,dt);riding=!!o},get on(){return on},toggle(){on=!on;try{localStorage.setItem('digital-corpus-snd',on?'1':'0')}catch{}if(on)wake();else if(x)x.suspend().catch(()=>{})},get state(){return x?.state||'none'},get rec(){return Object.keys(buf)}}})();

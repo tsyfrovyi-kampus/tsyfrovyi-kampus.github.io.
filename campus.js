@@ -296,22 +296,29 @@ function grip(bn,n,F,U,X1,s){const W=k=>bn[n+k].getWorldPosition(v()),basis=(d,a
  spinW(bn[n+'_Hand'],new T.Quaternion().setFromRotationMatrix(M1.multiply(M0.transpose())));const t=a=>q1.setFromAxisAngle(X1,a);for(const k of[1,2,3,4]){spinW(bn[n+'_Finger'+k],t(.75));spinW(bn[n+'_Finger'+k+1],t(1.15));spinW(bn[n+'_Finger'+k+2],t(.7))}spinW(bn[n+'_Finger0'],t(.55))}
 const FG=[];for(const s of['L','R']){FG.push(s+'_Finger0');for(const k of[1,2,3,4])for(const e of['','1','2'])FG.push(s+'_Finger'+k+e)}
 const BN=[...FG,'Spine','Spine1','Head','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot','L_UpperArm','L_Forearm','L_Hand','R_UpperArm','R_Forearm','R_Hand'];
-// лектор: пульт у руці з боку e (1 ліва, -1 права), друга рука показує на екран; k=0..1 вказує, c=0..1 натискає кнопку
+const wrapPi=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// лектор: пульт у руці з боку e (1 ліва, -1 права), друга рука показує на екран; k=0..1 вказує, c=0..1 натискає кнопку.
+// Лікоть біля тулуба, передпліччя вперед, зап'ястя пряме; пульт лежить на пальцях навскіс, великий палець зверху на кнопці
 function pultPose(m,g,k,t,cl=0,e=-1){const bn=m.bones,H=e>0?'L':'R',O=e>0?'R':'L';if(!m.pre){m.pre={};for(const n of BN)m.pre[n]=bn[n].quaternion.clone()}m.g.updateMatrixWorld(true);
- const D3=(x,y,z)=>v().set(x,y,z).applyQuaternion(m.g.quaternion),X1=D3(e,0,0),F=D3(0,0,1),U0=D3(0,1,0),W=q=>bn[q].getWorldPosition(v()),s0=W(H+'_UpperArm');
- const c=s0.clone().addScaledVector(F,.31+.012*Math.sin(t*1.3)+.03*cl).addScaledVector(U0,-.255+.012*Math.sin(t*1.9)+.035*cl).addScaledVector(X1,-.035+.012*Math.sin(t*.9)),U=F.clone().multiplyScalar(.86).addScaledVector(U0,.42).addScaledVector(X1,-.22).normalize(),f=U0.clone().multiplyScalar(-1).addScaledVector(U,U0.dot(U)).normalize(),x=v().crossVectors(U,f).multiplyScalar(e);
- const th=1.15,d=f.clone().multiplyScalar(Math.cos(th)).addScaledVector(x,-Math.sin(th)),n=x.clone().multiplyScalar(-Math.cos(th)).addScaledVector(f,-Math.sin(th)),w=c.clone().addScaledVector(d,-.082).addScaledVector(n,-.03);
- ik(bn[H+'_UpperArm'],bn[H+'_Forearm'],bn[H+'_Hand'],w,U0.clone().multiplyScalar(-1).addScaledVector(X1,.35));
- const basis=(p,a)=>{p.normalize();a.addScaledVector(p,-a.dot(p)).normalize();return new T.Matrix4().makeBasis(p,a,v().crossVectors(p,a))},w0=W(H+'_Hand'),M0=basis(W(H+'_Finger2').sub(w0),W(H+'_Finger4').sub(W(H+'_Finger1'))),M1=basis(d.clone(),U.clone().multiplyScalar(-1));
- spinW(bn[H+'_Hand'],new T.Quaternion().setFromRotationMatrix(M1.multiply(M0.transpose())));const r=a=>q1.setFromAxisAngle(U,-a*e);for(const j of[1,2,3,4]){spinW(bn[H+'_Finger'+j],r(.95));spinW(bn[H+'_Finger'+j+1],r(1.35));spinW(bn[H+'_Finger'+j+2],r(.75))}
- const up=f.clone().multiplyScalar(-1);g.position.copy(c).addScaledVector(U,.016);g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v().crossVectors(U,up),U,up));
+ const D3=(x,y,z)=>v().set(x,y,z).applyQuaternion(m.g.quaternion),X1=D3(e,0,0),F=D3(0,0,1),U0=D3(0,1,0),W=q=>bn[q].getWorldPosition(v()),s0=W(H+'_UpperArm'),mix=(...a)=>{const r=v();for(let i=0;i<a.length;i+=2)r.addScaledVector(a[i],a[i+1]);return r};
+ const w=s0.clone().addScaledVector(F,.225+.008*Math.sin(t*1.3)+.012*cl).addScaledVector(U0,-.2+.01*Math.sin(t*1.9)+.012*cl).addScaledVector(X1,-.085+.008*Math.sin(t*.9));
+ ik(bn[H+'_UpperArm'],bn[H+'_Forearm'],bn[H+'_Hand'],w,mix(U0,-1,F,-.45,X1,.22));
+ // кисть продовжує передпліччя, долоня дивиться всередину й угору
+ const basis=(p,a)=>{p.normalize();a.addScaledVector(p,-a.dot(p)).normalize();return new T.Matrix4().makeBasis(p,a,v().crossVectors(p,a))},w0=W(H+'_Hand'),fa=w0.clone().sub(W(H+'_Forearm')).normalize(),M0=()=>basis(W(H+'_Finger2').sub(w0),W(H+'_Finger4').sub(W(H+'_Finger1')));
+ const GR={ph:.9,ul:.3,be:.9,cd:.09,ca:-.02,cn:.022,f:[[.35,1.75],[.8,2.2],[1.15,2.5],[1.3,2.6]],ds:.6,kn:.02},f0=mix(fa,1,F,.1).normalize(),a0=mix(U0,-Math.cos(GR.ph),X1,-Math.sin(GR.ph));a0.addScaledVector(f0,-a0.dot(f0)).normalize();
+ const d=mix(f0,Math.cos(GR.ul),a0,Math.sin(GR.ul)),a=mix(a0,Math.cos(GR.ul),f0,-Math.sin(GR.ul)),n=v().crossVectors(d,a);if(n.dot(mix(X1,-1,U0,1))<0)n.multiplyScalar(-1);
+ const turn=()=>q2.setFromRotationMatrix(basis(d.clone(),a.clone()).multiply(M0().transpose()));turn();{const h=2*Math.atan2(q2.x*fa.x+q2.y*fa.y+q2.z*fa.z,q2.w);spinW(bn[H+'_Forearm'],new T.Quaternion().setFromAxisAngle(fa,wrapPi(h)*.45))}turn();spinW(bn[H+'_Hand'],q2.clone());
+ const up=mix(d,Math.cos(GR.be),a,-Math.sin(GR.be)).normalize(),c=mix(w0,1,d,GR.cd,n,GR.cn,a,GR.ca),fx=v().crossVectors(d,n).normalize();g.position.copy(c);g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v().crossVectors(up,n),up,n));
+ // кожна фаланга дивиться у свій бік: кут рахуємо від площини долоні
+ const aim=(p,q,x)=>{const u=W(H+'_Finger'+q).sub(W(H+'_Finger'+p)).normalize();spinW(bn[H+'_Finger'+p],q2.setFromUnitVectors(u,mix(d,Math.cos(x),n,Math.sin(x))).clone())};
+ GR.f.forEach(([x,y],i)=>{const j=i+1;aim(j,j+'1',x);aim(j+'1',j+'2',y);spinW(bn[H+'_Finger'+j+'2'],q1.setFromAxisAngle(fx,GR.ds))});
  // великий палець лягає на кнопку пульта, під час натискання опускається
- const kn=g.position.clone().addScaledVector(U,.022).addScaledVector(up,.021-.006*cl);for(const[j,h,l]of[['0','02',.95],['01','02',.8],['0','02',.6]]){const o=W(H+'_Finger'+j),p=W(H+'_Finger'+h).lerp(W(H+'_Finger01'),-.55);spinW(bn[H+'_Finger'+j],new T.Quaternion().slerp(q2.setFromUnitVectors(p.sub(o).normalize(),kn.clone().sub(o).normalize()),l))}
+ const kn=c.clone().addScaledVector(up,.022).addScaledVector(n,GR.kn-.005*cl);for(const[j,h,l]of[['0','02',.8],['01','02',.7],['0','02',.6],['01','02',.5]]){const o=W(H+'_Finger'+j),p=W(H+'_Finger'+h).lerp(W(H+'_Finger01'),-.55);spinW(bn[H+'_Finger'+j],new T.Quaternion().slerp(q2.setFromUnitVectors(p.sub(o).normalize(),kn.clone().sub(o).normalize()),l))}
  // вільна рука: розкрита долоня до екрана або спокійний жест перед собою
- const sh=W(O+'_UpperArm'),a=sh.clone().addScaledVector(X1,-.1+.03*Math.sin(t*1.9)).addScaledVector(U0,-.25+.05*Math.sin(t*2.7)).addScaledVector(F,.29+.03*Math.sin(t*1.3)),b=sh.clone().addScaledVector(X1,-.5).addScaledVector(U0,.07+.015*Math.sin(t*2.1)).addScaledVector(F,.1);a.lerp(b,k).addScaledVector(F,.1*Math.sin(k*P));
+ {const sh=W(O+'_UpperArm'),a=sh.clone().addScaledVector(X1,-.1+.03*Math.sin(t*1.9)).addScaledVector(U0,-.25+.05*Math.sin(t*2.7)).addScaledVector(F,.29+.03*Math.sin(t*1.3)),b=sh.clone().addScaledVector(X1,-.5).addScaledVector(U0,.07+.015*Math.sin(t*2.1)).addScaledVector(F,.1);a.lerp(b,k).addScaledVector(F,.1*Math.sin(k*P));
  ik(bn[O+'_UpperArm'],bn[O+'_Forearm'],bn[O+'_Hand'],a,U0.clone().multiplyScalar(-1).addScaledVector(X1,-.4).addScaledVector(F,-.35));
  const fd=W(O+'_Hand').sub(W(O+'_Forearm')).normalize().addScaledVector(U0,.12*k),A1=basis(W(O+'_Finger2').sub(W(O+'_Hand')),W(O+'_Finger4').sub(W(O+'_Finger1'))),pn=F.clone().multiplyScalar(-.3).addScaledVector(U0,-1);
- q2.setFromRotationMatrix(basis(fd,pn).multiply(A1.transpose()));spinW(bn[O+'_Hand'],q2.clone())}
+ q2.setFromRotationMatrix(basis(fd,pn).multiply(A1.transpose()));spinW(bn[O+'_Hand'],q2.clone())}}
 // студент пише в зошиті: права рука з ручкою ходить рядком, w плавно вмикає рух
 function writePose(m,w,t,pen){const bn=m.bones;if(!m.pre){m.pre={};for(const n of BN)m.pre[n]=bn[n].quaternion.clone()}m.g.updateMatrixWorld(true);const X1=v().set(1,0,0).applyQuaternion(m.g.quaternion),F=v().set(0,0,1).applyQuaternion(m.g.quaternion),W=n=>bn[n].getWorldPosition(v()),h=W('R_Hand'),u=t*.22%1,ln=Math.floor(t*.22)%6,on=u<.88,a=m.g.position.clone().addScaledVector(F,.375-.012*ln+.003*Math.sin(t*21)).addScaledVector(X1,-.2+.11*((on?u/.88:(1-u)/.12)-.5)*-1).addScaledVector(YA,.803+(on?.002*Math.sin(t*17):.012));h.lerp(a,w);
  ik(bn.R_UpperArm,bn.R_Forearm,bn.R_Hand,h,X1.clone().multiplyScalar(-1).addScaledVector(YA,-.5));

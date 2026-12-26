@@ -53,12 +53,13 @@ const draw=()=>tex.redraw((c,w,h)=>{const s=deck[n];c.textBaseline='alphabetic';
 draw();
 /* --- двері й табличка --- */
 const leaf=DT.door(std,'b2',0x2f4f66,null,-1,-.03);leaf.position.set(7.69,0,72.03+SH);leaf.rotation.y=-P/2;Z.b2.g.add(leaf);
-const LB=[7.64,7.76,72.1+SH,73.42+SH,99,99];CAMPUS.solid[1].push(LB);
+const LB=[7.64,7.76,72.1+SH,73.42+SH,99,99],DB=[6.26,7.74,71.94+SH,72.12+SH,0,99];CAMPUS.solid[1].push(LB,DB);
+const it={id:'kd',n:'Відчинити двері',x:7,z:72.03+SH,y:1.15,r:1.75,zn:'b2'};let op=0;
 plane('b2',.56,.3,5.9,1.62,71.875+SH,P,std('b2',{roughness:.5,map:cvs(560,300,(c,w,h)=>{c.fillStyle='#22262b';c.fillRect(0,0,w,h);c.fillStyle='#ffb23a';c.fillRect(0,0,w,16);c.fillStyle='#fff';c.textAlign='center';c.font=`800 84px ${FONT}`;c.fillText('Мала',w/2,130);c.fillText('аудиторія',w/2,225)})}));
 /* --- пульт для слайдів: вісь уздовж Y, кнопки дивляться вгору --- */
-const pult=new T.Group();let led;{const a=std('kla',{color:0x1b1e22,roughness:.5}),b=std('kla',{color:0x3a4047,roughness:.6}),c=std('kla',{color:0xffb23a,roughness:.5}),q=new T.Shape(),w=.0155,l=.066,r=.012;q.moveTo(-w+r,-l);q.lineTo(w-r,-l);q.quadraticCurveTo(w,-l,w,-l+r);q.lineTo(w,l-r);q.quadraticCurveTo(w,l,w-r,l);q.lineTo(-w+r,l);q.quadraticCurveTo(-w,l,-w,l-r);q.lineTo(-w,-l+r);q.quadraticCurveTo(-w,-l,-w+r,-l);
+const pult=new T.Group();let led;{const a=std('kla',{color:0x1b1e22,roughness:.5}),b=std('kla',{color:0x3a4047,roughness:.6}),c=std('kla',{color:0xffb23a,roughness:.5}),q=new T.Shape(),w=.013,l=.052,r=.011;q.moveTo(-w+r,-l);q.lineTo(w-r,-l);q.quadraticCurveTo(w,-l,w,-l+r);q.lineTo(w,l-r);q.quadraticCurveTo(w,l,w-r,l);q.lineTo(-w+r,l);q.quadraticCurveTo(-w,l,-w,l-r);q.lineTo(-w,-l+r);q.quadraticCurveTo(-w,-l,-w+r,-l);
  const m=(g,t,y,z)=>{const o=mesh(pult,g,t,0,y,z);o.castShadow=true;return o};m(new T.ExtrudeGeometry(q,{depth:.011,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:3,curveSegments:6}),a,0,-.0055);
- const z=.0085;m(new T.CylinderGeometry(.0085,.0085,.003,24).rotateX(P/2),c,.03,z);m(new T.CylinderGeometry(.0065,.0065,.0025,20).rotateX(P/2),b,.008,z);led=m(new T.SphereGeometry(.0022,10,8),std('kla',{color:0x3a0c0c,emissive:0xff2a1a,emissiveIntensity:.15}),.053,z-.001)}Z.kla.g.add(pult);
+ const z=.0085;m(new T.CylinderGeometry(.0085,.0085,.003,24).rotateX(P/2),c,.024,z);m(new T.CylinderGeometry(.0065,.0065,.0025,20).rotateX(P/2),b,.004,z);led=m(new T.SphereGeometry(.0022,10,8),std('kla',{color:0x3a0c0c,emissive:0xff2a1a,emissiveIntensity:.15}),.042,z-.001)}Z.kla.g.add(pult);
 /* --- аркуші й ручки двох студентів, що ведуть конспект --- */
 const PEN=[0,2].map(i=>{const[x,z]=[[5.15,74.35],0,[7.15,74.35]][i],m=std('kla',{roughness:.9,map:cvs(300,420,(c,w,h)=>{c.fillStyle='#fdfdf8';c.fillRect(0,0,w,h);c.fillStyle='#e7a19a';c.fillRect(34,0,3,h);c.fillStyle='#bcd3e6';for(let y=40;y<h;y+=26)c.fillRect(0,y,w,2);c.strokeStyle='#2b4a8a';c.lineWidth=3;for(let l=0;l<7+i;l++){c.beginPath();for(let u=48;u<270-(l*37+i*20)%90;u+=4)c.lineTo(u,34+l*26+Math.sin(u*.9+l)*5*Math.sin(u*.13+l*2));c.stroke()}})}),s=mesh(Z.kla.g,new T.PlaneGeometry(.21,.297).rotateX(-P/2).rotateY(P/2+.12),m,x+.13,.7565,z-.2+SH),g=new T.Group(),b=std('kla',{color:i?0x22262b:0x245fa8,roughness:.35});mesh(g,new T.CylinderGeometry(.0042,.0042,.125,12),b,0,.075,0);mesh(g,new T.CylinderGeometry(.0042,.0012,.013,12),b,0,.0065,0);Z.kla.g.add(g);s.receiveShadow=true;g.home=[x+.1,.762,z-.2+SH];return g});
 /* --- підпис із мовою лектора --- */
@@ -69,8 +70,9 @@ return{pult,
  // студент сідає за свою парту, лектор стає біля екрана
  add(p,i){if(i<4){const[x,z]=[[5.15,74.35],[5.15,76.75],[7.15,74.35],[7.15,76.75]][i];p.g.position.set(x+.6,0,z+SH);p.g.rotation.y=-P/2;p.mode='sit';p.kl=i+1;p.eye=new T.Vector3();p.upd(i*2.1,0);ST.push(p)}
   else{p.g.position.set(3.74,0,77.02+SH);p.g.rotation.y=P/2;p.kl=5;p.eye=new T.Vector3();spk=p;p.ms={k:0,b:P/2};CAMPUS.solid[1].push([3.5,3.98,76.78+SH,77.26+SH,0,1.75])}},
- // двері відчиняються, коли студент поруч і кімната завантажена
- door(p,dt,lvl,ok){const w=lvl==1&&ok&&p.z>63.5+SH&&p.x>-3?1:0;k+=(w-k)*(1-Math.exp(-dt*3.2));if(Math.abs(w-k)<.002)k=w;leaf.rotation.y=-P/2*(1-k)+.03*k;LB[4]=k>.9?0:99;return k},
+ // двері відчиняє й зачиняє гравець (клавіша E або кнопка на екрані); коли він іде далеко, вони зачиняються самі
+ it,use(){op=op?0:1;return op},
+ door(p,dt,lvl,ok){const ins=lvl==1&&p.x>2&&p.z>72.12+SH&&p.z<79+SH&&p.x<9;if(ins)op=1;else if(lvl!=1||p.z<61+SH||p.x<-6)op=0;it.n=op?'Зачинити двері':'Відчинити двері';it.r=op?1.5:1.75;it.off=op&&p.z>71.55+SH;const w=ok&&op?1:0;k+=(w-k)*(1-Math.exp(-dt*3.2));if(Math.abs(w-k)<.002)k=w;leaf.rotation.y=-P/2*(1-k)+.03*k;LB[4]=k>.9?0:99;DB[4]=k>.8?99:0;return k},
  open:()=>k,
  upd(p,now,dt,zn,busy){const e=Math.max(1,Math.min(7,G.S.ep));if(e!=ep){ep=e;deck=SL[e].slice(1);deck.name=SL[e][0];n=-1;t0=-1e9}
   const L=11000;if(now-t0>L)say(now);const u=(now-t0)/L;cap.hidden=!(zn=='kla'&&!busy&&u>.03&&u<.94);
