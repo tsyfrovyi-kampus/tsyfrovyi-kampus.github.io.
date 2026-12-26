@@ -41,4 +41,25 @@ I('lis','Надягнути навушники','red',19.7,-23.1,1.1,1.8,18.7,-2
 I('ctr','Навести лінзу','hall',5.6,3.5,1.3,1.9,4.4,3.4);I('plan','Оглянути план','yard',4.3,25.5,1.3,1.9,3.0,25.5);I('wai','Прочитати стенд','b2',-5.2,55.2+SH,1.3,1.9,-5.2,56.5+SH);
 
 const card=(g,m)=>{const o=mesh(g,new T.BoxGeometry(.15,.11,.004),m,0,.08,0);o.rotation.x=-.25;return o},HOLD={cards7(g,a){for(const[i,c]of(a?a.slice(-3).map(k=>lin(SP[k][5]).getHex()&&+SP[k][5].replace('#','0x')):[0xc9603f,0x2b7a74,0x245fa8]).entries()){const o=card(g,std('hall',{color:c,roughness:.6}));o.position.x=(i-1)*.03;o.position.z=i*.006;o.rotation.z=(1-i)*.16}},doc7(g){const o=mesh(g,new T.BoxGeometry(.21,.29,.012),std('hall',{color:0xfaf9f4,roughness:.8}),0,.12,0);o.rotation.x=-.3;const b=mesh(o,new T.BoxGeometry(.15,.02,.002),std('hall',{color:0xc9603f,roughness:.8}),0,.1,.007);for(let i=0;i<4;i++)mesh(o,new T.BoxGeometry(.15,.008,.002),std('hall',{color:0x9aa1a8,roughness:.8}),0,.06-i*.035,.007)}};
-return{items,spots,HOLD,sync(){hD();tD();nD()}}}
+
+/* --- навушники на столі: герой справді бере їх, надягає, слухає й кладе назад --- */
+const PH=(()=>{const g=new T.Group(),dk=std('red',{color:0x23262b,roughness:.45,metalness:.25}),soft=std('red',{color:0x4a2f22,roughness:.75}),or=std('red',{color:0xc9603f,roughness:.4}),mt=std('red',{color:0xaeb4ba,roughness:.3,metalness:.9});
+ const DZ=.759+.041,desk=[19.42,DZ,-22.94],stand=[19.41,-22.5],H0={hw:.078,H:.15};let fit=null;Z.red.g.add(g);
+ // дужка: стрічка вздовж дуги, що повторює форму голови
+ const band=(A,H,w,h,m,c=0)=>{const N=36,p=[],ix=[],R=[[-1,-1],[1,-1],[1,1],[-1,1]],E=2/2.4,P2=i=>{const a=c+(P-2*c)*i/N,x=Math.cos(a),y=Math.sin(a);return[Math.sign(x)*Math.pow(Math.abs(x),E)*A,Math.pow(Math.max(0,y),E)*H]};for(let i=0;i<=N;i++){const q=P2(i),a=P2(Math.max(0,i-1)),b=P2(Math.min(N,i+1)),tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1,nx=ty/l,ny=-tx/l;for(const[s,k]of R)p.push(q[0]+nx*h*(k>0?1:0),q[1]+ny*h*(k>0?1:0),s*w/2*(k>0?.86:1))}
+  for(let i=0;i<N;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4,c=a+4,d=b+4;ix.push(a,b,d,a,d,c)}const G0=new T.BufferGeometry();G0.setAttribute('position',new T.Float32BufferAttribute(p,3));G0.setIndex(ix);const G1=G0.toNonIndexed();G1.computeVertexNormals();const o=mesh(g,G1,m,0,0,0);m.side=T.DoubleSide;o.castShadow=true;return o};
+ const build=f=>{for(const o of g.children.slice()){g.remove(o);o.geometry.dispose()}const{hw,H}=f,A=hw+.02;band(A,H,.021,.0055,dk);band(A-.0005,H-.0005,.026,-.004,soft,.75);
+  for(const s of[-1,1]){const cyl=(r1,r2,h,m,x)=>{const o=mesh(g,new T.CylinderGeometry(r1,r2,h,32),m,s*x,0,0);o.rotation.z=-s*P/2;o.castShadow=true;return o};cyl(.034,.038,.018,dk,hw+.021);cyl(.023,.023,.003,or,hw+.031);const t=mesh(g,new T.TorusGeometry(.028,.0105,10,32),soft,s*(hw+.007),0,0);t.rotation.y=P/2;t.castShadow=true;box(g,.006,.05,.014,mt,s*(A+.001),.038,0)}fit=f};build(H0);
+ const q0=new T.Quaternion(),q1=new T.Quaternion(),M=new T.Matrix4(),v=(...a)=>new T.Vector3(...a),lie=()=>{g.position.set(...desk);g.rotation.set(-P/2,0,0)};lie();
+ const z=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},on=(m)=>{M.multiplyMatrices(m.bones.Head.matrixWorld,fit.M);const s=v();M.decompose(g.position,g.quaternion,s)};
+ // st: 0 на столі, 1 надягає, 2 на голові, 3 знімає
+ const o={st:0,t:0,v:0,g,busy:()=>o.st==1||o.st==3,start(m,X,done){const f=X.earFit(m);build(f);const p=m.g.position;Object.assign(o,{st:1,t:0,done,x0:p.x,z0:p.z,d:Math.hypot(stand[0]-p.x,stand[1]-p.z)})},drop(){o.st=0;o.v=0;lie()},
+  upd(m,X,dt,open,calm){if(!o.st)return;o.v=0;const p=m.g.position;if(o.st==2){if(open){on(m);return}o.st=3;o.t=0}o.t+=dt;const off=o.st==3,W=o.d>.06&&!off?Math.max(.3,o.d/1.15):0,TR=.55,TU=off?1.25:1.55,TE=.5;let a=o.t-W;
+   if(calm)a=9;if(!off){const u=W?Math.min(1,o.t/W):1,q=calm?1:z(u);p.x=o.x0+(stand[0]-o.x0)*q;p.z=o.z0+(stand[1]-o.z0)*q;if(W&&u<1&&!calm)o.v=6*u*(1-u)*o.d/W;const w=o.d>.35&&u<.7?Math.atan2(stand[0]-o.x0,stand[1]-o.z0):P,e=Math.atan2(Math.sin(w-m.g.rotation.y),Math.cos(w-m.g.rotation.y));m.g.rotation.y+=calm?e:Math.max(-dt*6,Math.min(dt*6,e*Math.min(1,dt*9)))}
+   const w=z(a/TR)*(1-z((a-TR-TU)/TE)),r=Math.max(0,Math.min(1,(a-TR)/TU)),u=off?1-z(r):z(r);
+   if(a>=TR+TU+TE){if(off){o.drop();return}o.st=2;on(m);const d=o.done;o.done=null;d&&d();return}
+   const place=()=>{const F=v(Math.sin(m.g.rotation.y),0,Math.cos(m.g.rotation.y));on(m);const h=g.position.clone(),up=v(0,1,0).applyQuaternion(g.quaternion);if(u<1){const c=new T.CatmullRomCurve3([v(...desk),p.clone().addScaledVector(F,.36).add(v(0,1.3,0)),h.clone().addScaledVector(up,fit.H+.045).addScaledVector(F,.05),h]);q0.setFromEuler(new T.Euler(-P/2,0,0)).premultiply(q1.setFromAxisAngle(v(0,1,0),0));q1.copy(g.quaternion);g.position.copy(c.getPoint(u));
+    g.quaternion.copy(q0).slerp(q1,z((u-.08)/.62))}g.updateMatrixWorld(true);return{g,hw:fit.hw}};
+   if(w>0)X.phonesPose(m,.95*Math.pow(1-u,1.5),place,w);else{place()}
+   if(u>=1){m.g.updateMatrixWorld(true);on(m)}}};return o})();
+return{items,spots,HOLD,PH,sync(){hD();tD();nD()}}}
